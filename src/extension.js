@@ -19,16 +19,19 @@ const HOVER_DOCS = {
   f32: '`f32` — IEEE-754 32-bit floating-point number.',
   f64: '`f64` — IEEE-754 64-bit floating-point number (default float literal type).',
   bool: '`bool` — Boolean (`true` or `false`).',
-  str: '`str` — Immutable UTF-8 NUL-terminated string with `.len()`, `==`, `+`, `s[i]`, `.slice()`, `.split()`, `.startsWith()`, `.endsWith()`, `.contains()`, `.indexOf()`.',
+  str: '`str` — Immutable UTF-8 NUL-terminated string with `.len()`, `==`, `+`, `s[i]`, `.slice()`, `.split()`, `.trim()`, `.replace()`, `.toUpper()`, `.toLower()`, `.startsWith()`, `.endsWith()`, `.contains()`, `.indexOf()`.',
   ptr: '`ptr` — 64-bit raw memory/function address for `unsafe` hardware and C/Rust FFI.',
   Vec: '`Vec<T>` — Owned heap-backed growable array with `.push()`, `.pop()`, `.len()`, `.cap()`, `.isEmpty()`, `.clear()`, bounds-checked `v[i]`, slice coercion, and deterministic zero-GC auto-drop.',
+  Map: '`Map<K, V>` — Owned zero-GC hash map with `.set(k, v)`, `.get(k): V?`, `.has(k)`, `.remove(k)`, `.len()`, `.isEmpty()`, `.clear()`, and deterministic auto-drop.',
+  Set: '`Set<T>` — Owned zero-GC hash set with `.add(v)`, `.has(v)`, `.remove(v)`, `.len()`, `.isEmpty()`, `.clear()`, and deterministic auto-drop.',
   StringBuilder: '`StringBuilder` — Owned mutable UTF-8 string builder with `.append()`, `.appendByte()`, `.appendInt()`, `.len()`, `.isEmpty()`, `.clear()`, `.toString()`, and deterministic auto-drop.',
   Result: '`Result<T, E>` — Tagged result constructed with `ok(v)` or `err(e)`. Supports exhaustive `switch`, `?` propagation, and `try { ... } catch (e) { ... }`.',
   // Keywords & directives
   const: '`const` — Immutable binding (default safe binding in Luma).',
   let: '`let` — Mutable binding. Reassignment and in-place field/element mutation are allowed.',
-  mut: '`mut` — Mutable struct/Vec/StringBuilder parameter modifier (`function f(mut p: Point)`), passing by mutable reference.',
-  unsafe: '`unsafe` — Explicitly gates raw memory (`memRead`/`memWrite`), x86 port I/O (`inb`/`outb`), `addrOf`, `fnPtr`, `extern "C"`, and `unsafe function` calls.',
+  mut: '`mut` — Mutable struct/Vec/Map/Set/StringBuilder parameter modifier (`function f(mut m: Map<str, i64>)`), passing by mutable reference.',
+  unsafe: '`unsafe` — Explicitly gates raw memory (`memRead`/`memWrite`), inline assembly (`asm`), x86 port I/O (`inb`/`outb`), `addrOf`, `fnPtr`, `extern "C"`, and `unsafe function` calls.',
+  asm: '`asm(insns: str): void` (`unsafe`) — Emits native hardware instructions directly for x86_64/linux-kernel (`cli`, `hlt`, `mfence`, `.byte 0xNN`), ARM64 (`wfi`, `dsb sy`, `isb`), RISC-V (`fence`, `wfi`, `ebreak`), and ARM Cortex-M (`dsb`, `isb`, `cpsid i`).',
   panic: '`panic(msg: str)` — Prints `error: panic: <msg>` to stderr and exits with code `101` (or `ud2` on `linux-kernel`).',
   assert: '`assert(cond: bool [, msg: str])` — Panics with exit code `101` if `cond` is false. Used inside `@test` functions and runtime invariants.',
   inb: '`inb(port: u16): u8` (`unsafe`, x86/x86_64 only) — Reads 1 byte from an x86 hardware I/O port (`in al, dx`).',
@@ -36,11 +39,11 @@ const HOVER_DOCS = {
   addrOf: '`addrOf(lvalue): ptr` (`unsafe`) — Returns the raw memory address of a local variable, struct, struct field, or array element for C/Rust FFI.',
   fnPtr: '`fnPtr(funcName): ptr` (`unsafe`) — Returns the raw code pointer of a defined Luma function for C/GUI callbacks.',
   toString: '`toString(x): str` — Converts integers, floats, bools, or strings to a `str`. Also available as `x.toString()`.',
-  '@target': '`@target("...")` — Selects compilation target: `x86_64`, `linux-arm64`, `riscv64`, `macos-arm64`, `macos-x86_64`, `windows-x86_64`, `uefi`, `mbr`, `linux-kernel`, `obj`.',
+  '@target': '`@target("...")` — Selects compilation target: `x86_64`, `linux-arm64`, `riscv64`, `riscv32`, `arm-cortex-m`/`pico`, `macos-arm64`, `macos-x86_64`, `windows-x86_64`, `uefi`, `mbr`, `linux-kernel`, `obj`.',
   '@singleCore': '`@singleCore` — Opts out of default multi-core parallelization for this file.',
   '@packed': '`@packed` — Sets 1-byte alignment (zero padding) on the following `struct` for hardware registers and network protocols.',
   '@test': '`@test` — Marks a zero-argument function as a unit test discovered and executed in isolation by `luma test`.',
-  '@luma': '`@luma("0.5.0")` — Enforces a minimum Luma compiler version (`E0502` if compiler is older).',
+  '@luma': '`@luma("0.6.0")` — Enforces a minimum Luma compiler version (`E0502` if compiler is older).',
 };
 
 const MODULE_COMPLETIONS = {
@@ -53,6 +56,12 @@ const MODULE_COMPLETIONS = {
   ],
   StringBuilder: [
     ['new', 'new(): StringBuilder', 'Create an empty owned StringBuilder.'],
+  ],
+  Map: [
+    ['new', 'new(): Map<K, V>', 'Create an empty owned Map<K, V> (type inferred from annotation).'],
+  ],
+  Set: [
+    ['new', 'new(): Set<T>', 'Create an empty owned Set<T> (type inferred from annotation).'],
   ],
   os: [
     ['argc', 'argc(): i64', 'Return the command-line argument count.'],
@@ -218,17 +227,26 @@ function activate(context) {
           }
 
           const methods = [
-            ['len', 'len(): i64', 'Byte length (str/StringBuilder) or element count (arrays/slices/Vec).'],
+            ['len', 'len(): i64', 'Byte length (str/StringBuilder) or element count (arrays/slices/Vec/Map/Set).'],
             ['cap', 'cap(): i64', 'Allocated capacity (Vec<T>).'],
-            ['isEmpty', 'isEmpty(): bool', 'Return true if length is 0 (Vec<T> / StringBuilder).'],
+            ['isEmpty', 'isEmpty(): bool', 'Return true if length is 0 (Vec/Map/Set/StringBuilder).'],
             ['push', 'push(value: T): void', 'Append an element to a mutable Vec<T>.'],
             ['pop', 'pop(): T?', 'Remove and return the last element of a mutable Vec<T>, or null.'],
-            ['clear', 'clear(): void', 'Reset length to 0 without freeing capacity (Vec<T> / StringBuilder).'],
+            ['set', 'set(key: K, val: V): void', 'Insert or update a key-value pair in a mutable Map<K, V>.'],
+            ['get', 'get(key: K): V?', 'Look up a key in Map<K, V>, returning V or null.'],
+            ['has', 'has(key: K): bool', 'Return true if key/value exists in Map<K, V> or Set<T>.'],
+            ['add', 'add(val: T): bool', 'Insert a value into a mutable Set<T>; returns true if newly added.'],
+            ['remove', 'remove(key: K): bool', 'Remove a key from Map<K, V> or Set<T>; returns true if present.'],
+            ['clear', 'clear(): void', 'Reset length to 0 without freeing capacity (Vec/Map/Set/StringBuilder).'],
             ['append', 'append(s: str): void', 'Append a UTF-8 string to a mutable StringBuilder.'],
             ['appendByte', 'appendByte(b: u8): void', 'Append a single byte to a mutable StringBuilder.'],
             ['appendInt', 'appendInt(n: i64): void', 'Append a decimal integer to a mutable StringBuilder.'],
             ['slice', 'slice(start: i64, end: i64): str', 'Bounds-checked UTF-8 byte slice.'],
             ['split', 'split(delim: str): Vec<str>', 'Split string on delimiter into an owned Vec<str>.'],
+            ['trim', 'trim(): str', 'Return a copy with leading and trailing ASCII whitespace removed.'],
+            ['replace', 'replace(from: str, to: str): str', 'Return a copy with all occurrences of `from` replaced by `to`.'],
+            ['toUpper', 'toUpper(): str', 'Return a copy with ASCII lowercase letters converted to uppercase.'],
+            ['toLower', 'toLower(): str', 'Return a copy with ASCII uppercase letters converted to lowercase.'],
             ['startsWith', 'startsWith(prefix: str): bool', 'Return true if string starts with prefix.'],
             ['endsWith', 'endsWith(suffix: str): bool', 'Return true if string ends with suffix.'],
             ['contains', 'contains(sub: str): bool', 'Return true if string contains substring.'],
@@ -312,6 +330,10 @@ function activate(context) {
     vscode.commands.registerCommand(
       'luma.buildRelease',
       runInTerminal((f, sc) => ['build', '--release', ...sc, f])
+    ),
+    vscode.commands.registerCommand(
+      'luma.buildSharedLib',
+      runInTerminal((f, sc) => ['build', '--lib', ...sc, f])
     )
   );
 }

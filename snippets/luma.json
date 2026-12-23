@@ -168,5 +168,41 @@
       "$0"
     ],
     "description": "Create an owned StringBuilder"
+  },
+  "Map": {
+    "prefix": "map",
+    "body": [
+      "let ${1:scores} = Map<${2:str}, ${3:i64}>.new();",
+      "${1:scores}.set(${4:\"alice\"}, ${5:100});",
+      "$0"
+    ],
+    "description": "Create an owned zero-GC Map<K, V>"
+  },
+  "Set": {
+    "prefix": "set",
+    "body": [
+      "let ${1:seen} = Set<${2:i64}>.new();",
+      "${1:seen}.add(${3:42});",
+      "$0"
+    ],
+    "description": "Create an owned zero-GC Set<T>"
+  },
+  "Export C Function": {
+    "prefix": "exportc",
+    "body": [
+      "export \"C\" function ${1:lumaFn}(${2:a: i64}, ${3:b: i64}): ${4:i64} {",
+      "    $0",
+      "}"
+    ],
+    "description": "Declare an export \"C\" function for luma build --lib (.so)"
+  },
+  "Inline Assembly": {
+    "prefix": "asm",
+    "body": [
+      "unsafe {",
+      "    asm(\"${1:nop}\");",
+      "}"
+    ],
+    "description": "Emit native inline assembly inside an unsafe block"
   }
 }

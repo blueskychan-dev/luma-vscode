@@ -4,11 +4,11 @@ Official VS Code extension for the [Luma programming language](https://luma.mind
 
 ## Features
 
-- **Syntax Highlighting**: Full TextMate grammar for Luma v0.5 (`const`/`let`, `function`/`fn`, `struct`, `enum`, `switch`, `try`/`catch`, `T?`, `??`, `Result<T, E>`, `?`, `Vec<T>`, `StringBuilder`, `mut` params, `unsafe`, `@target`/`@singleCore`/`@packed`/`@test`/`@luma`, wrapping/saturating operators `+%`/`+|`, range `..`/`..=`, x86 `inb`/`outb`, and built-in `fs`/`os`/`net` modules).
+- **Syntax Highlighting**: Full TextMate grammar for Luma v0.6 (`const`/`let`, `function`/`fn`, `struct`, `enum`, `switch`, `try`/`catch`, `T?`, `??`, `Result<T, E>`, `?`, `Vec<T>`, `Map<K, V>`, `Set<T>`, `StringBuilder`, `mut` params, `unsafe`, `asm`, `@target`/`@singleCore`/`@packed`/`@test`/`@luma`, wrapping/saturating operators `+%`/`+|`, range `..`/`..=`, x86 `inb`/`outb`, and built-in `fs`/`os`/`net` modules).
 - **Live Inline Diagnostics**: Runs `luma check` on open and save (sub-millisecond pure-ASM compiler) and maps `error[E0xxx]`, exact caret spans, `caused by:`, `help:`, and clickable `defined at:` links directly into VS Code's Problems panel.
 - **Format Document & Format on Save**: Built-in `DocumentFormattingEditProvider` backed by the pure-ASM `luma fmt --stdin` formatter (4-space indentation, comment-preserving, idempotent).
-- **Hover Documentation & Dot Completions**: Built-in hover info for primitives, `Vec<T>`, `StringBuilder`, `assert`, `inb`/`outb`, `addrOf`/`fnPtr`, and directives (`@test`, `@target` incl. `riscv64`), plus dot-completions for `fs.*` (incl. `readLine`), `os.*`, `net.*`, `Vec<T>` / `StringBuilder` / `str` methods (`.push()`, `.pop()`, `.split()`, etc.), and integer `MIN`/`MAX`/`parse()`.
-- **Snippets**: Quick prefixes (`main`, `fn`, `efn`, `extern`, `struct`, `pstruct`, `enum`, `for`, `fori`, `switch`, `try`, `unsafe`, `test`, `vec`, `sb`, `impfs`, `impos`, `impnet`).
+- **Hover Documentation & Dot Completions**: Built-in hover info for primitives, `Vec<T>`, `Map<K, V>`, `Set<T>`, `StringBuilder`, `assert`, `asm`, `inb`/`outb`, `addrOf`/`fnPtr`, and directives (`@test`, `@target` incl. `riscv64`, `riscv32`, `arm-cortex-m`/`pico`), plus dot-completions for `fs.*`, `os.*`, `net.*`, `Vec`/`Map`/`Set`/`StringBuilder`/`str` methods (`.set()`, `.get()`, `.has()`, `.add()`, `.trim()`, `.replace()`, `.toUpper()`, `.toLower()`, `.split()`, etc.), and integer `MIN`/`MAX`/`parse()`.
+- **Snippets**: Quick prefixes (`main`, `fn`, `efn`, `exportc`, `extern`, `struct`, `pstruct`, `enum`, `for`, `fori`, `switch`, `try`, `unsafe`, `asm`, `test`, `vec`, `map`, `set`, `sb`, `impfs`, `impos`, `impnet`).
 - **One-Click Commands**:
   - `Luma: Run Current File` (editor title play button)
   - `Luma: Run Tests` (editor title beaker button — runs `luma test` on `@test` / `test_*` functions)
@@ -16,6 +16,7 @@ Official VS Code extension for the [Luma programming language](https://luma.mind
   - `Luma: Format Current File`
   - `Luma: Build Current File`
   - `Luma: Build Release Binary`
+  - `Luma: Build Shared Library (.so)` (`luma build --lib`)
 
 ## Settings
 
@@ -33,7 +34,7 @@ Official VS Code extension for the [Luma programming language](https://luma.mind
 npm test
 
 # Install locally in VS Code (symlink or copy into ~/.vscode/extensions)
-ln -s "$PWD" ~/.vscode/extensions/blueskychan-dev.luma-lang-0.5.0
+ln -s "$PWD" ~/.vscode/extensions/blueskychan-dev.luma-lang-0.6.0
 
 # Package a .vsix for Marketplace / Open VSX
 npx @vscode/vsce package

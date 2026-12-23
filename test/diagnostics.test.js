@@ -105,15 +105,18 @@ if (fs.existsSync(localLuma) && fs.existsSync(testFail)) {
   assert.strictEqual(fmtRes2.stdout, expectedFmt, 'luma fmt --stdin must be idempotent');
   console.log('Live luma fmt --stdin integration test passed.');
 
-  // 6. Integration test for `luma test` command
+  // 6. Integration test for `luma test` command + v0.6 Map/Set/str/asm support
   const os = require('os');
   const tmpTest = path.join(os.tmpdir(), `luma_vscode_ut_${process.pid}.lm`);
-  fs.writeFileSync(tmpTest, '@test\nfunction testAdd() {\n    assert(2 + 2 == 4);\n}\n');
+  fs.writeFileSync(
+    tmpTest,
+    '@test\nfunction testV06() {\n    let m = Map<str, i64>.new();\n    m.set("  hi  ".trim().toUpper(), 42);\n    assert((m.get("HI") ?? 0) == 42);\n    let s = Set<i64>.new();\n    assert(s.add(7) && s.has(7));\n    unsafe { asm("nop"); }\n}\n'
+  );
   try {
     const testRes = cp.spawnSync(localLuma, ['test', tmpTest], { encoding: 'utf8' });
     assert.strictEqual(testRes.status, 0, `luma test failed: ${testRes.stdout}\n${testRes.stderr}`);
     assert(testRes.stdout.includes('test result: ok. 1 passed; 0 failed'), `unexpected test output: ${testRes.stdout}`);
-    console.log('Live luma test integration test passed.');
+    console.log('Live luma test integration test passed (Map, Set, str, asm).');
   } finally {
     fs.rmSync(tmpTest, { force: true });
   }
