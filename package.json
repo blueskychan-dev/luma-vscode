@@ -1,0 +1,115 @@
+{
+  "name": "luma-lang",
+  "displayName": "Luma",
+  "description": "Language support, syntax highlighting, live compiler diagnostics, completions, hover docs, snippets, and run/build commands for the Luma programming language.",
+  "version": "0.4.0",
+  "publisher": "blueskychan-dev",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/blueskychan-dev/luma-vscode.git"
+  },
+  "homepage": "https://luma.mindhas403.dev",
+  "bugs": {
+    "url": "https://github.com/blueskychan-dev/luma-vscode/issues"
+  },
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets",
+    "Linters"
+  ],
+  "keywords": [
+    "luma",
+    "systems",
+    "assembly",
+    "low-level",
+    "bare-metal"
+  ],
+  "activationEvents": [
+    "onLanguage:luma"
+  ],
+  "main": "./src/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "luma",
+        "aliases": [
+          "Luma",
+          "luma"
+        ],
+        "extensions": [
+          ".lm"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "luma",
+        "scopeName": "source.luma",
+        "path": "./syntaxes/luma.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "luma",
+        "path": "./snippets/luma.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "luma.runFile",
+        "title": "Luma: Run Current File",
+        "icon": "$(play)"
+      },
+      {
+        "command": "luma.checkFile",
+        "title": "Luma: Check Current File",
+        "icon": "$(check)"
+      },
+      {
+        "command": "luma.buildFile",
+        "title": "Luma: Build Current File"
+      },
+      {
+        "command": "luma.buildRelease",
+        "title": "Luma: Build Release Binary"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "when": "resourceLangId == luma",
+          "command": "luma.runFile",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Luma",
+      "properties": {
+        "luma.compilerPath": {
+          "type": "string",
+          "default": "luma",
+          "description": "Path to the Luma compiler binary. If set to 'luma' and the workspace contains './build/luma', that binary is used automatically."
+        },
+        "luma.diagnostics.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run 'luma check' automatically on open and save to show inline diagnostics."
+        },
+        "luma.diagnostics.singleCore": {
+          "type": "boolean",
+          "default": false,
+          "description": "Pass --single-core when running or checking files."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node test/diagnostics.test.js"
+  }
+}

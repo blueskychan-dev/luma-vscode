@@ -1,0 +1,142 @@
+{
+  "Main Function": {
+    "prefix": "main",
+    "body": [
+      "function main() {",
+      "    $0",
+      "}"
+    ],
+    "description": "Luma entry function"
+  },
+  "Function": {
+    "prefix": "fn",
+    "body": [
+      "function ${1:name}(${2:x: i64}): ${3:i64} {",
+      "    $0",
+      "}"
+    ],
+    "description": "Declare a Luma function"
+  },
+  "Export Function": {
+    "prefix": "efn",
+    "body": [
+      "export function ${1:name}(${2:x: i64}): ${3:i64} {",
+      "    $0",
+      "}"
+    ],
+    "description": "Declare an exported Luma function"
+  },
+  "Extern C Function": {
+    "prefix": "extern",
+    "body": [
+      "extern \"C\" function ${1:name}(${2:x: i64}): ${3:i64};"
+    ],
+    "description": "Declare an extern \"C\" FFI function"
+  },
+  "Struct": {
+    "prefix": "struct",
+    "body": [
+      "struct ${1:Name} {",
+      "    ${2:x}: ${3:i64},",
+      "    $0",
+      "}"
+    ],
+    "description": "Declare a Luma struct"
+  },
+  "Packed Struct": {
+    "prefix": "pstruct",
+    "body": [
+      "@packed",
+      "struct ${1:Header} {",
+      "    ${2:magic}: ${3:u16},",
+      "    $0",
+      "}"
+    ],
+    "description": "Declare a @packed bare-metal/wire struct"
+  },
+  "Enum": {
+    "prefix": "enum",
+    "body": [
+      "enum ${1:Shape} {",
+      "    ${2:Unit},",
+      "    ${3:Circle}(${4:f64}),",
+      "    $0",
+      "}"
+    ],
+    "description": "Declare an enum or tagged union"
+  },
+  "Range For Loop": {
+    "prefix": "for",
+    "body": [
+      "for (const ${1:i} of ${2:0}..${3:10}) {",
+      "    $0",
+      "}"
+    ],
+    "description": "Safe range for..of loop"
+  },
+  "Classic For Loop": {
+    "prefix": "fori",
+    "body": [
+      "for (let ${1:i} = ${2:0}; ${1:i} < ${3:10}; ${1:i}++) {",
+      "    $0",
+      "}"
+    ],
+    "description": "Classic TypeScript-style for loop"
+  },
+  "Switch Statement": {
+    "prefix": "switch",
+    "body": [
+      "switch (${1:value}) {",
+      "    case ${2:ok(v)}: {",
+      "        $0",
+      "    }",
+      "    case ${3:err(e)}: {",
+      "        println(e);",
+      "    }",
+      "}"
+    ],
+    "description": "Exhaustive switch statement"
+  },
+  "Try Catch": {
+    "prefix": "try",
+    "body": [
+      "try {",
+      "    const ${1:val} = ${2:fallible()}?;",
+      "    $0",
+      "} catch (${3:e}) {",
+      "    println(${3:e});",
+      "}"
+    ],
+    "description": "Zero-cost try / catch block with ?"
+  },
+  "Unsafe Block": {
+    "prefix": "unsafe",
+    "body": [
+      "unsafe {",
+      "    $0",
+      "}"
+    ],
+    "description": "Explicit unsafe block"
+  },
+  "Import fs": {
+    "prefix": "impfs",
+    "body": [
+      "import * as fs from \"fs\";"
+    ],
+    "description": "Import built-in zero-libc fs module"
+  },
+  "Import os": {
+    "prefix": "impos",
+    "body": [
+      "import * as os from \"os\";"
+    ],
+    "description": "Import built-in zero-libc os module"
+  },
+  "Import net": {
+    "prefix": "impnet",
+    "body": [
+      "import * as net from \"net\";"
+    ],
+    "description": "Import built-in zero-libc net module"
+  }
+}
