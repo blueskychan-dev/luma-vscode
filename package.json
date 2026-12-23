@@ -1,8 +1,8 @@
 {
   "name": "luma-lang",
   "displayName": "Luma",
-  "description": "Language support, syntax highlighting, live compiler diagnostics, completions, hover docs, snippets, and run/build commands for the Luma programming language.",
-  "version": "0.4.0",
+  "description": "Language support, syntax highlighting, live compiler diagnostics, formatting (luma fmt), test runner (luma test), completions, hover docs, snippets, and build/run commands for the Luma programming language.",
+  "version": "0.5.0",
   "publisher": "blueskychan-dev",
   "license": "MIT",
   "repository": {
@@ -66,9 +66,18 @@
         "icon": "$(play)"
       },
       {
+        "command": "luma.runTests",
+        "title": "Luma: Run Tests",
+        "icon": "$(beaker)"
+      },
+      {
         "command": "luma.checkFile",
         "title": "Luma: Check Current File",
         "icon": "$(check)"
+      },
+      {
+        "command": "luma.formatFile",
+        "title": "Luma: Format Current File"
       },
       {
         "command": "luma.buildFile",
@@ -84,6 +93,11 @@
         {
           "when": "resourceLangId == luma",
           "command": "luma.runFile",
+          "group": "navigation"
+        },
+        {
+          "when": "resourceLangId == luma",
+          "command": "luma.runTests",
           "group": "navigation"
         }
       ]
@@ -105,6 +119,11 @@
           "type": "boolean",
           "default": false,
           "description": "Pass --single-core when running or checking files."
+        },
+        "luma.format.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable Format Document and Format on Save using 'luma fmt --stdin'."
         }
       }
     }

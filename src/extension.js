@@ -19,22 +19,28 @@ const HOVER_DOCS = {
   f32: '`f32` — IEEE-754 32-bit floating-point number.',
   f64: '`f64` — IEEE-754 64-bit floating-point number (default float literal type).',
   bool: '`bool` — Boolean (`true` or `false`).',
-  str: '`str` — Immutable UTF-8 NUL-terminated string with `.len()`, `==`, `+`, `s[i]`, `.slice()`, `.startsWith()`, `.endsWith()`, `.contains()`, `.indexOf()`.',
+  str: '`str` — Immutable UTF-8 NUL-terminated string with `.len()`, `==`, `+`, `s[i]`, `.slice()`, `.split()`, `.startsWith()`, `.endsWith()`, `.contains()`, `.indexOf()`.',
   ptr: '`ptr` — 64-bit raw memory/function address for `unsafe` hardware and C/Rust FFI.',
+  Vec: '`Vec<T>` — Owned heap-backed growable array with `.push()`, `.pop()`, `.len()`, `.cap()`, `.isEmpty()`, `.clear()`, bounds-checked `v[i]`, slice coercion, and deterministic zero-GC auto-drop.',
+  StringBuilder: '`StringBuilder` — Owned mutable UTF-8 string builder with `.append()`, `.appendByte()`, `.appendInt()`, `.len()`, `.isEmpty()`, `.clear()`, `.toString()`, and deterministic auto-drop.',
   Result: '`Result<T, E>` — Tagged result constructed with `ok(v)` or `err(e)`. Supports exhaustive `switch`, `?` propagation, and `try { ... } catch (e) { ... }`.',
   // Keywords & directives
   const: '`const` — Immutable binding (default safe binding in Luma).',
   let: '`let` — Mutable binding. Reassignment and in-place field/element mutation are allowed.',
-  mut: '`mut` — Mutable struct parameter modifier (`function f(mut p: Point)`), passing the struct by mutable reference.',
-  unsafe: '`unsafe` — Explicitly gates raw memory (`memRead`/`memWrite`), `addrOf`, `fnPtr`, `extern "C"`, and `unsafe function` calls.',
+  mut: '`mut` — Mutable struct/Vec/StringBuilder parameter modifier (`function f(mut p: Point)`), passing by mutable reference.',
+  unsafe: '`unsafe` — Explicitly gates raw memory (`memRead`/`memWrite`), x86 port I/O (`inb`/`outb`), `addrOf`, `fnPtr`, `extern "C"`, and `unsafe function` calls.',
   panic: '`panic(msg: str)` — Prints `error: panic: <msg>` to stderr and exits with code `101` (or `ud2` on `linux-kernel`).',
+  assert: '`assert(cond: bool [, msg: str])` — Panics with exit code `101` if `cond` is false. Used inside `@test` functions and runtime invariants.',
+  inb: '`inb(port: u16): u8` (`unsafe`, x86/x86_64 only) — Reads 1 byte from an x86 hardware I/O port (`in al, dx`).',
+  outb: '`outb(port: u16, val: u8): void` (`unsafe`, x86/x86_64 only) — Writes 1 byte to an x86 hardware I/O port (`out dx, al`).',
   addrOf: '`addrOf(lvalue): ptr` (`unsafe`) — Returns the raw memory address of a local variable, struct, struct field, or array element for C/Rust FFI.',
   fnPtr: '`fnPtr(funcName): ptr` (`unsafe`) — Returns the raw code pointer of a defined Luma function for C/GUI callbacks.',
   toString: '`toString(x): str` — Converts integers, floats, bools, or strings to a `str`. Also available as `x.toString()`.',
-  '@target': '`@target("...")` — Selects compilation target: `x86_64`, `linux-arm64`, `macos-arm64`, `macos-x86_64`, `windows-x86_64`, `uefi`, `mbr`, `linux-kernel`, `obj`.',
+  '@target': '`@target("...")` — Selects compilation target: `x86_64`, `linux-arm64`, `riscv64`, `macos-arm64`, `macos-x86_64`, `windows-x86_64`, `uefi`, `mbr`, `linux-kernel`, `obj`.',
   '@singleCore': '`@singleCore` — Opts out of default multi-core parallelization for this file.',
   '@packed': '`@packed` — Sets 1-byte alignment (zero padding) on the following `struct` for hardware registers and network protocols.',
-  '@luma': '`@luma("0.4.0")` — Enforces a minimum Luma compiler version (`E0502` if compiler is older).',
+  '@test': '`@test` — Marks a zero-argument function as a unit test discovered and executed in isolation by `luma test`.',
+  '@luma': '`@luma("0.5.0")` — Enforces a minimum Luma compiler version (`E0502` if compiler is older).',
 };
 
 const MODULE_COMPLETIONS = {
@@ -43,6 +49,10 @@ const MODULE_COMPLETIONS = {
     ['writeFile', 'writeFile(path: str, data: str): Result<i64, i64>', 'Create/truncate and write a UTF-8 file, returning bytes written.'],
     ['exists', 'exists(path: str): bool', 'Return true if path exists.'],
     ['remove', 'remove(path: str): Result<i64, i64>', 'Delete a file.'],
+    ['readLine', 'readLine(): str?', 'Read one line from stdin (stripping CR/LF), or return null on EOF.'],
+  ],
+  StringBuilder: [
+    ['new', 'new(): StringBuilder', 'Create an empty owned StringBuilder.'],
   ],
   os: [
     ['argc', 'argc(): i64', 'Return the command-line argument count.'],
@@ -208,13 +218,22 @@ function activate(context) {
           }
 
           const methods = [
-            ['len', 'len(): i64', 'Byte length (for str) or element count (for arrays/slices).'],
+            ['len', 'len(): i64', 'Byte length (str/StringBuilder) or element count (arrays/slices/Vec).'],
+            ['cap', 'cap(): i64', 'Allocated capacity (Vec<T>).'],
+            ['isEmpty', 'isEmpty(): bool', 'Return true if length is 0 (Vec<T> / StringBuilder).'],
+            ['push', 'push(value: T): void', 'Append an element to a mutable Vec<T>.'],
+            ['pop', 'pop(): T?', 'Remove and return the last element of a mutable Vec<T>, or null.'],
+            ['clear', 'clear(): void', 'Reset length to 0 without freeing capacity (Vec<T> / StringBuilder).'],
+            ['append', 'append(s: str): void', 'Append a UTF-8 string to a mutable StringBuilder.'],
+            ['appendByte', 'appendByte(b: u8): void', 'Append a single byte to a mutable StringBuilder.'],
+            ['appendInt', 'appendInt(n: i64): void', 'Append a decimal integer to a mutable StringBuilder.'],
             ['slice', 'slice(start: i64, end: i64): str', 'Bounds-checked UTF-8 byte slice.'],
+            ['split', 'split(delim: str): Vec<str>', 'Split string on delimiter into an owned Vec<str>.'],
             ['startsWith', 'startsWith(prefix: str): bool', 'Return true if string starts with prefix.'],
             ['endsWith', 'endsWith(suffix: str): bool', 'Return true if string ends with suffix.'],
             ['contains', 'contains(sub: str): bool', 'Return true if string contains substring.'],
             ['indexOf', 'indexOf(sub: str): i64?', 'Return byte index of first match, or null.'],
-            ['toString', 'toString(): str', 'Convert value to a UTF-8 string.'],
+            ['toString', 'toString(): str', 'Convert value or StringBuilder to a UTF-8 string.'],
           ];
           return methods.map(([name, detail, doc]) => {
             const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Method);
@@ -226,6 +245,35 @@ function activate(context) {
       },
       '.'
     )
+  );
+
+  // Document Formatter powered by pure-ASM `luma fmt --stdin`
+  context.subscriptions.push(
+    vscode.languages.registerDocumentFormattingEditProvider('luma', {
+      provideDocumentFormattingEdits(document) {
+        const cfg = vscode.workspace.getConfiguration('luma');
+        if (!cfg.get('format.enable', true)) return [];
+
+        const compiler = resolveCompilerPath(document.uri);
+        const input = document.getText();
+        const cwd = document.uri.scheme === 'file' ? path.dirname(document.uri.fsPath) : undefined;
+        const res = cp.spawnSync(compiler, ['fmt', '--stdin'], {
+          input,
+          cwd,
+          encoding: 'utf8',
+          maxBuffer: 4 * 1024 * 1024,
+        });
+        if (res.error || res.status !== 0 || typeof res.stdout !== 'string') {
+          return [];
+        }
+        if (res.stdout === input) {
+          return [];
+        }
+        const lastLine = document.lineAt(document.lineCount - 1);
+        const fullRange = new vscode.Range(new vscode.Position(0, 0), lastLine.range.end);
+        return [vscode.TextEdit.replace(fullRange, res.stdout)];
+      },
+    })
   );
 
   // Commands
@@ -249,12 +297,16 @@ function activate(context) {
 
   context.subscriptions.push(
     vscode.commands.registerCommand('luma.runFile', runInTerminal((f, sc) => [...sc, f])),
+    vscode.commands.registerCommand('luma.runTests', runInTerminal((f) => ['test', f])),
     vscode.commands.registerCommand('luma.checkFile', async () => {
       const editor = vscode.window.activeTextEditor;
       if (editor && editor.document.languageId === 'luma') {
         if (editor.document.isDirty) await editor.document.save();
         runCheck(editor.document, diagnostics);
       }
+    }),
+    vscode.commands.registerCommand('luma.formatFile', async () => {
+      await vscode.commands.executeCommand('editor.action.formatDocument');
     }),
     vscode.commands.registerCommand('luma.buildFile', runInTerminal((f, sc) => ['build', ...sc, f])),
     vscode.commands.registerCommand(

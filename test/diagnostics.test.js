@@ -94,6 +94,29 @@ if (fs.existsSync(localLuma) && fs.existsSync(testFail)) {
   );
   assert(live[2].related && live[2].related.line === 1, 'expected defined-at link for E0303');
   console.log('Live luma check integration test passed (3 diagnostics parsed).');
+
+  // 5. Integration test for `luma fmt --stdin` formatter provider
+  const rawSrc = 'function add(a:i64,b:i64):i64{\nreturn a+b;\n}\n';
+  const expectedFmt = 'function add(a: i64, b: i64): i64 {\n    return a + b;\n}\n';
+  const fmtRes = cp.spawnSync(localLuma, ['fmt', '--stdin'], { input: rawSrc, encoding: 'utf8' });
+  assert.strictEqual(fmtRes.status, 0, `luma fmt --stdin failed: ${fmtRes.stderr}`);
+  assert.strictEqual(fmtRes.stdout, expectedFmt, `unexpected format output: ${JSON.stringify(fmtRes.stdout)}`);
+  const fmtRes2 = cp.spawnSync(localLuma, ['fmt', '--stdin'], { input: fmtRes.stdout, encoding: 'utf8' });
+  assert.strictEqual(fmtRes2.stdout, expectedFmt, 'luma fmt --stdin must be idempotent');
+  console.log('Live luma fmt --stdin integration test passed.');
+
+  // 6. Integration test for `luma test` command
+  const os = require('os');
+  const tmpTest = path.join(os.tmpdir(), `luma_vscode_ut_${process.pid}.lm`);
+  fs.writeFileSync(tmpTest, '@test\nfunction testAdd() {\n    assert(2 + 2 == 4);\n}\n');
+  try {
+    const testRes = cp.spawnSync(localLuma, ['test', tmpTest], { encoding: 'utf8' });
+    assert.strictEqual(testRes.status, 0, `luma test failed: ${testRes.stdout}\n${testRes.stderr}`);
+    assert(testRes.stdout.includes('test result: ok. 1 passed; 0 failed'), `unexpected test output: ${testRes.stdout}`);
+    console.log('Live luma test integration test passed.');
+  } finally {
+    fs.rmSync(tmpTest, { force: true });
+  }
 }
 
 console.log('All luma-vscode tests passed.');

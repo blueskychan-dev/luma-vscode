@@ -33,7 +33,7 @@
       "patterns": [
         {
           "name": "meta.directive.luma",
-          "match": "(@(?:target|singleCore|single_core|luma|packed))\\b",
+          "match": "(@(?:target|singleCore|single_core|luma|packed|test))\\b",
           "captures": {
             "1": { "name": "storage.modifier.attribute.luma" }
           }
@@ -99,7 +99,7 @@
       "patterns": [
         {
           "name": "support.type.primitive.luma",
-          "match": "\\b(i8|i16|i32|i64|u8|u16|u32|u64|f32|f64|bool|str|ptr|void|Result)\\b"
+          "match": "\\b(i8|i16|i32|i64|u8|u16|u32|u64|f32|f64|bool|str|ptr|void|Result|Vec|StringBuilder)\\b"
         },
         {
           "name": "entity.name.type.luma",
@@ -127,11 +127,11 @@
       "patterns": [
         {
           "name": "support.function.builtin.luma",
-          "match": "\\b(print|println|panic|ok|err|toString|strEq|memRead|memWrite|memRead8|memRead16|memRead32|memWrite8|memWrite16|memWrite32|mem_read|mem_write|addrOf|fnPtr)\\b(?=\\s*\\()"
+          "match": "\\b(print|println|panic|assert|ok|err|toString|strEq|memRead|memWrite|memRead8|memRead16|memRead32|memWrite8|memWrite16|memWrite32|mem_read|mem_write|inb|outb|addrOf|fnPtr)\\b(?=\\s*\\()"
         },
         {
           "name": "support.function.method.luma",
-          "match": "(?<=\\.)(len|slice|startsWith|endsWith|contains|indexOf|toString|parse|readFile|writeFile|exists|remove|argc|arg|env|nowMs|exit|tcpListen|tcpAccept|tcpConnect|send|recv|close|udpBind|udpSendTo|udpRecv)\\b(?=\\s*\\()"
+          "match": "(?<=\\.)(new|push|pop|len|cap|isEmpty|clear|append|appendByte|appendInt|slice|split|startsWith|endsWith|contains|indexOf|toString|parse|readFile|writeFile|exists|remove|readLine|argc|arg|env|nowMs|exit|tcpListen|tcpAccept|tcpConnect|send|recv|close|udpBind|udpSendTo|udpRecv)\\b(?=\\s*\\()"
         }
       ]
     },
