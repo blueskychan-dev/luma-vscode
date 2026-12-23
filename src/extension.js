@@ -39,17 +39,20 @@ const HOVER_DOCS = {
   addrOf: '`addrOf(lvalue): ptr` (`unsafe`) — Returns the raw memory address of a local variable, struct, struct field, or array element for C/Rust FFI.',
   fnPtr: '`fnPtr(funcName): ptr` (`unsafe`) — Returns the raw code pointer of a defined Luma function for C/GUI callbacks.',
   toString: '`toString(x): str` — Converts integers, floats, bools, or strings to a `str`. Also available as `x.toString()`.',
-  '@target': '`@target("...")` — Selects compilation target: `x86_64`, `linux-arm64`, `riscv64`, `riscv32`, `arm-cortex-m`/`pico`, `macos-arm64`, `macos-x86_64`, `windows-x86_64`, `uefi`, `mbr`, `linux-kernel`, `obj`.',
+  '@target': '`@target("...")` — Selects compilation target: `x86_64`, `linux-arm64`, `linux-arm32`, `linux-x86`, `riscv64`, `riscv32`, `arm-cortex-m`/`pico`, `macos-arm64`, `macos-x86_64`, `windows-x86_64`, `windows-x86`, `uefi`, `mbr`, `linux-kernel`, `obj`.',
   '@singleCore': '`@singleCore` — Opts out of default multi-core parallelization for this file.',
   '@packed': '`@packed` — Sets 1-byte alignment (zero padding) on the following `struct` for hardware registers and network protocols.',
   '@test': '`@test` — Marks a zero-argument function as a unit test discovered and executed in isolation by `luma test`.',
-  '@luma': '`@luma("0.6.0")` — Enforces a minimum Luma compiler version (`E0502` if compiler is older).',
+  '@luma': '`@luma("0.7.0")` — Enforces a minimum Luma compiler version (`E0502` if compiler is older).',
 };
 
 const MODULE_COMPLETIONS = {
   fs: [
     ['readFile', 'readFile(path: str): Result<str, i64>', 'Read a UTF-8 file into a string (zero libc).'],
     ['writeFile', 'writeFile(path: str, data: str): Result<i64, i64>', 'Create/truncate and write a UTF-8 file, returning bytes written.'],
+    ['readBytes', 'readBytes(path: str, buf: u8[]): i64', 'Read raw binary bytes (NUL-safe) into a mutable u8[] buffer, returning bytes read or -1.'],
+    ['writeBytes', 'writeBytes(path: str, buf: readonly u8[], len: i64): i64', 'Write raw binary bytes (0644) to a file, returning bytes written or -1.'],
+    ['writeExec', 'writeExec(path: str, buf: readonly u8[], len: i64): i64', 'Write raw binary bytes with executable permissions (0755 on POSIX), returning bytes written or -1.'],
     ['exists', 'exists(path: str): bool', 'Return true if path exists.'],
     ['remove', 'remove(path: str): Result<i64, i64>', 'Delete a file.'],
     ['readLine', 'readLine(): str?', 'Read one line from stdin (stripping CR/LF), or return null on EOF.'],
@@ -66,6 +69,7 @@ const MODULE_COMPLETIONS = {
   os: [
     ['argc', 'argc(): i64', 'Return the command-line argument count.'],
     ['arg', 'arg(index: i64): str?', 'Return argument at index, or null if out of range.'],
+    ['argStr', 'argStr(index: i64): str', 'Return argument at index, or "" if out of range.'],
     ['env', 'env(name: str): str?', 'Read an environment variable, or null if unset.'],
     ['nowMs', 'nowMs(): i64', 'Return current timestamp in milliseconds.'],
     ['exit', 'exit(code: i64): void', 'Terminate the process immediately with exit code.'],

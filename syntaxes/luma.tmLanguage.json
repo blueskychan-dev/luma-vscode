@@ -131,7 +131,7 @@
         },
         {
           "name": "support.function.method.luma",
-          "match": "(?<=\\.)(new|push|pop|set|get|has|add|len|cap|isEmpty|clear|append|appendByte|appendInt|slice|split|trim|replace|toUpper|toLower|startsWith|endsWith|contains|indexOf|toString|parse|readFile|writeFile|exists|remove|readLine|argc|arg|env|nowMs|exit|tcpListen|tcpAccept|tcpConnect|send|recv|close|udpBind|udpSendTo|udpRecv)\\b(?=\\s*\\()"
+          "match": "(?<=\\.)(new|push|pop|set|get|has|add|len|cap|isEmpty|clear|append|appendByte|appendInt|slice|split|trim|replace|toUpper|toLower|startsWith|endsWith|contains|indexOf|toString|parse|readFile|writeFile|readBytes|writeBytes|writeExec|exists|remove|readLine|argc|arg|argStr|env|nowMs|exit|tcpListen|tcpAccept|tcpConnect|send|recv|close|udpBind|udpSendTo|udpRecv)\\b(?=\\s*\\()"
         }
       ]
     },
